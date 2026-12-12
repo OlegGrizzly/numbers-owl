@@ -1,7 +1,7 @@
 // Офлайн-режим: кэшируем игру и всю озвучку при первой загрузке.
 self.window = self;
 importScripts('js/phrases.js');
-const CACHE = 'cifry-v2'; // меняйте версию после переозвучки, чтобы офлайн-копия обновилась
+const CACHE = 'cifry-v3'; // меняйте версию после переозвучки, чтобы офлайн-копия обновилась
 const CORE = [
   './', 'index.html', 'css/style.css', 'manifest.webmanifest',
   'js/phrases.js', 'js/digits.js', 'js/core.js', 'js/trace.js', 'js/hands.js', 'js/app.js',

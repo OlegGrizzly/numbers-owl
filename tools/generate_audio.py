@@ -152,8 +152,27 @@ def el_tag(key: str) -> str:
     return "[cheerfully]"
 
 
+# Словарь произношения для ElevenLabs: подсказки ударения, только для синтеза (на экран не попадают).
+# Проверено на слух: «оди́н» со знаком ударения звучит правильно, без него — странно.
+PRONOUNCE = {
+    "один": "оди́н",
+}
+
+
+def el_pronounce(text: str) -> str:
+    for word, spoken in PRONOUNCE.items():
+        text = re.sub(
+            rf"\b{word}\b",
+            lambda m: spoken.capitalize() if m.group(0)[0].isupper() else spoken,
+            text,
+            flags=re.IGNORECASE,
+        )
+    return text
+
+
 def el_text(key: str, text: str) -> str:
     tag = el_tag(key)
+    text = el_pronounce(text)
     return f"{tag} {text}" if tag else text
 
 
