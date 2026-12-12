@@ -1,0 +1,8 @@
+# Окружение генератора озвучки (ставится автоматически tools/generate_audio.sh)
+tools/.venv/
+__pycache__/
+# Пробные голоса и временные файлы
+samples/
+audio/.*.raw.mp3
+.playwright-mcp/
+.DS_Store
