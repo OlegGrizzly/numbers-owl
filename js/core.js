@@ -314,6 +314,14 @@ const NUMBER_WORDS = {
   9: ['девять', 'девятка', 'девятку', '9'],
   10: ['десять', 'десятка', 'десятку', '10'],
 };
+// После микрофона система оставляет звук в «режиме разговора» (как при звонке) — громкость падает.
+// Audio Session API (Safari) позволяет явно вернуть обычный режим воспроизведения.
+function setAudioSession(type) {
+  try {
+    if ('audioSession' in navigator) navigator.audioSession.type = type;
+  } catch (e) { /* API экспериментальный — молча пропускаем */ }
+}
+
 const Listener = {
   get supported() { return !!(window.SpeechRecognition || window.webkitSpeechRecognition); },
   rec: null,
@@ -330,12 +338,20 @@ const Listener = {
       rec.continuous = false;
       const texts = new Set();
       let finished = false;
+      let released = false;
+      // Микрофон освобождён — возвращаем обычный режим звука (громкость как до микрофона)
+      const release = () => {
+        if (released) return;
+        released = true;
+        setAudioSession('playback');
+      };
       const end = () => {
         if (finished) return;
         finished = true;
         clearTimeout(t);
         try { rec.abort(); } catch (e) { /* */ }
         this.rec = null;
+        setTimeout(release, 700); // на случай, если onend не придёт
         resolve([...texts]);
       };
       rec.onresult = (ev) => {
@@ -346,8 +362,9 @@ const Listener = {
         if (matchSpokenNumber([...texts]) != null) setTimeout(end, 250);
       };
       rec.onerror = end;
-      rec.onend = end;
+      rec.onend = () => { end(); release(); };
       const t = setTimeout(end, timeoutMs);
+      setAudioSession('play-and-record');
       try { rec.start(); } catch (e) { end(); }
     });
   },

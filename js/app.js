@@ -820,7 +820,8 @@ function requestMic() {
   if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
     navigator.mediaDevices.getUserMedia({ audio: true })
       .then((stream) => stream.getTracks().forEach((t) => t.stop()))
-      .catch(() => {});
+      .catch(() => {})
+      .finally(() => setAudioSession('playback')); // вернуть нормальную громкость после запроса
   }
 }
 
